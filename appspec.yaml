@@ -1,0 +1,35 @@
+version: 0.0
+os: linux
+
+files:
+  - source: app/
+    destination: /var/www/html/
+
+permissions:
+  - object: /var/www/html
+    pattern: "**"
+    owner: apache
+    group: apache
+    mode: 755
+
+hooks:
+  BeforeInstall:
+    - location: codedeploy-hooks/stop_server.sh
+      timeout: 60
+      runas: root
+
+  AfterInstall:
+    - location: codedeploy-hooks/install_dependencies.sh
+      timeout: 300
+      runas: root
+
+  ApplicationStart:
+    - location: codedeploy-hooks/start_server.sh
+      timeout: 60
+      runas: root
+
+  ValidateService:
+    - location: codedeploy-hooks/validate_service.sh
+      timeout: 60
+      runas: root
+
